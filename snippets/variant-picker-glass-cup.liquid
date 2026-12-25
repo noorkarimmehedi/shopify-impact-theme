@@ -6,9 +6,9 @@ Card-style variant picker for the glass-cups-with-bamboo-lid-and-straw product.
 
 3 packs, in the same order as the product's variants. variant.price is the price of ONE piece, and the
 picker sends the pack size as the cart quantity:
-  1. সিঙ্গেল প্যাক (১টি)                     — 1 x 500 = Tk 500
-  2. কাপল প্যাক (২টি)                       — 2 x 495 = Tk 990
-  3. ফ্যামিলি প্যাক + ১টি ফ্রি (৪+১=৫টি)      — 5 x 384 = Tk 1,920  (countdown timer badge)
+  1. ১টি বাঁশের তৈরি ঢাকনা ও স্ট্রসহ গ্লাস কাপ  — 1 x 500 = Tk 500
+  2. ২টি বাঁশের তৈরি ঢাকনা ও স্ট্রসহ গ্লাস কাপ  — 2 x 495 = Tk 990
+  3. ৪টি গ্লাস কাপ কিনলে ১টি ফ্রি!              — 5 x 384 = Tk 1,920  (countdown timer badge)
 
 Variables:
 * product  — the product object (required)
@@ -150,7 +150,7 @@ Variables:
 <div class="gcup-picker" id="gcup-picker-{{ section.id }}">
   <p class="gcup-picker__heading">—————নিচের ৩টি অপশন থেকে ১টি সিলেক্ট করুন।—————</p>
 
-  {%- assign titles = "সিঙ্গেল প্যাক (১টি),কাপল প্যাক (২টি),ফ্যামিলি প্যাক + ১টি ফ্রি (৪+১=৫টি)" | split: "," -%}
+  {%- assign subtitles = ",,মোট ৫টি ঢাকনা ও স্ট্রসহ কাচের কাপ" | split: "," -%}
   {%- assign show_timer = "false,false,true" | split: "," -%}
   {%- assign bundle_quantities = "1,2,5" | split: "," -%}
 
@@ -159,7 +159,7 @@ Variables:
     {%- if variant == product.selected_or_first_available_variant -%}
       {%- assign selected = true -%}
     {%- endif -%}
-    {%- assign title = titles[forloop.index0] | default: variant.title -%}
+    {%- assign subtitle = subtitles[forloop.index0] -%}
     {%- assign has_timer = show_timer[forloop.index0] -%}
     {%- assign bundle_qty = bundle_quantities[forloop.index0] | default: 1 -%}
     {%- assign bundle_price = variant.price | times: bundle_qty -%}
@@ -189,9 +189,9 @@ Variables:
       <div class="gcup-picker__radio"></div>
 
       <div class="gcup-picker__text">
-        <p class="gcup-picker__title">{{ title }}</p>
-        {%- if bundle_qty != "1" and bundle_qty != 1 -%}
-          <p class="gcup-picker__subtitle">প্রতিটি Tk {{ variant.price | money_without_currency }}</p>
+        <p class="gcup-picker__title">{{ variant.title }}</p>
+        {%- if subtitle != blank -%}
+          <p class="gcup-picker__subtitle">{{ subtitle }}</p>
         {%- endif -%}
       </div>
 
