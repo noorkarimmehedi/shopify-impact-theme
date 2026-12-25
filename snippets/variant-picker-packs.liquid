@@ -1,0 +1,194 @@
+{%- comment -%}
+----------------------------------------------------------------------------------------------------------------------
+VARIANT PICKER — PACKS
+----------------------------------------------------------------------------------------------------------------------
+Card-style picker for products sold in packs, in the same style as the glass cup picker.
+
+Each variant is one whole pack and variant.price is the FULL pack price (cart quantity stays 1).
+
+Variables:
+* product          — the product object (required)
+* form_id          — the product form id (required)
+* pack_quantities  — comma-separated pieces per pack, in variant order, e.g. "1,2,4" (required)
+{%- endcomment -%}
+
+<style>
+  .packs-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .packs-picker__heading {
+    text-align: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: #111;
+    margin: 0 0 4px;
+    line-height: 1.4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+  }
+
+  /* Hidden native radio */
+  .packs-picker__input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+
+  .packs-picker__card {
+    position: relative;
+    border: 2px solid #f5c6c6;
+    border-radius: 12px;
+    padding: 18px 16px;
+    cursor: pointer;
+    background: #ffffff;
+    transition: border-color 0.2s, background 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    overflow: hidden;
+  }
+
+  .packs-picker__card:hover {
+    border-color: #e53e3e;
+  }
+
+  .packs-picker__card.is-selected {
+    border-color: #e53e3e;
+    background: #fff9e0;
+  }
+
+  /* Custom radio circle */
+  .packs-picker__radio {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2.5px solid #ccc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.2s;
+  }
+
+  .packs-picker__card.is-selected .packs-picker__radio {
+    border-color: #e53e3e;
+  }
+
+  .packs-picker__radio::after {
+    content: '';
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: transparent;
+    transition: background 0.2s;
+  }
+
+  .packs-picker__card.is-selected .packs-picker__radio::after {
+    background: #e53e3e;
+  }
+
+  /* Title + subtitle group */
+  .packs-picker__text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .packs-picker__title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #111;
+    margin: 0;
+    line-height: 1.35;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+  }
+
+  .packs-picker__subtitle {
+    font-size: 13px;
+    color: #888;
+    margin: 3px 0 0;
+  }
+
+  /* Price */
+  .packs-picker__price {
+    font-size: 17px;
+    font-weight: 700;
+    color: #111;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+
+  .packs-picker__input:focus-visible ~ .packs-picker__radio {
+    outline: 2px solid #111;
+    outline-offset: 2px;
+  }
+</style>
+
+<div class="packs-picker" id="packs-picker-{{ section.id }}">
+  <p class="packs-picker__heading">—————নিচের ৩টি অপশন থেকে ১টি সিলেক্ট করুন।—————</p>
+
+  {%- assign quantities = pack_quantities | split: "," -%}
+
+  {%- for variant in product.variants -%}
+    {%- assign selected = false -%}
+    {%- if variant == product.selected_or_first_available_variant -%}
+      {%- assign selected = true -%}
+    {%- endif -%}
+    {%- assign pack_qty = quantities[forloop.index0] | default: 1 | plus: 0 -%}
+
+    <label
+      class="packs-picker__card{% if selected %} is-selected{% endif %}"
+      for="packs-variant-{{ variant.id }}"
+      data-packs-card
+    >
+      <input
+        class="packs-picker__input"
+        type="radio"
+        name="id"
+        id="packs-variant-{{ variant.id }}"
+        form="{{ form_id }}"
+        value="{{ variant.id }}"
+        {% if selected %}checked{% endif %}
+        {% unless variant.available %}disabled{% endunless %}
+        data-packs-radio
+      >
+
+      <div class="packs-picker__radio"></div>
+
+      <div class="packs-picker__text">
+        <p class="packs-picker__title">{{ variant.title }}</p>
+        {%- if pack_qty > 1 -%}
+          <p class="packs-picker__subtitle">প্রতিটি Tk {{ variant.price | divided_by: pack_qty | money_without_currency }}</p>
+        {%- endif -%}
+      </div>
+
+      <span class="packs-picker__price">Tk {{ variant.price | money_without_currency }}</span>
+    </label>
+  {%- endfor -%}
+</div>
+
+<script>
+  (function() {
+    var picker = document.getElementById('packs-picker-{{ section.id }}');
+    if (!picker) return;
+
+    picker.addEventListener('change', function(e) {
+      if (!e.target.matches('[data-packs-radio]')) return;
+      picker.querySelectorAll('[data-packs-card]').forEach(function(card) {
+        card.classList.remove('is-selected');
+      });
+      e.target.closest('[data-packs-card]').classList.add('is-selected');
+    });
+  })();
+</script>
