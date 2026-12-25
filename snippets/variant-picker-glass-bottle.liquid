@@ -4,16 +4,12 @@ VARIANT PICKER — 1000ml Glass Water Bottle with Time Scale
 ----------------------------------------------------------------------------------------------------------------------
 Card-style variant picker for the 1000ml-glass-water-bottle-with-time-scale product.
 
-2 variants:
-  1. ১টি কাঁচের পানির বোতল            — ৳800  (compare ৳1200), "Standard price"
-  2. ২টি কাঁচের পানির বোতল + Free...  — ৳1600 (compare ৳2400), FREE COIL HOLDER banner
+Shows only the first variant (single bottle). The "2 bottles + Free Coil Holder" variant is hidden here on purpose.
 
 Variables:
 * product  — the product object (required)
 * form_id  — the product form id (required)
 {%- endcomment -%}
-
-{%- assign coil_holder_img = 'https://angonaloy.shop/cdn/shop/files/facebook_11zon.webp?v=1763885242&width=200' -%}
 
 <style>
   .gbottle-picker {
@@ -21,28 +17,6 @@ Variables:
     flex-direction: column;
     gap: 12px;
     width: 100%;
-  }
-
-  /* Heading with lines */
-  .gbottle-picker__heading {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0 0 4px;
-  }
-
-  .gbottle-picker__heading-line {
-    flex: 1;
-    height: 1px;
-    background: #c4b5fd;
-  }
-
-  .gbottle-picker__heading-text {
-    font-size: 15px;
-    font-weight: 700;
-    color: #111;
-    text-align: center;
-    white-space: nowrap;
   }
 
   /* Hidden native radio */
@@ -153,50 +127,12 @@ Variables:
     white-space: nowrap;
     margin-top: 2px;
   }
-
-  /* Free gift banner */
-  .gbottle-picker__gift {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    background: #7c3aed;
-    padding: 10px 16px;
-  }
-
-  .gbottle-picker__gift-img {
-    width: 56px;
-    height: 56px;
-    object-fit: cover;
-    border-radius: 8px;
-    flex-shrink: 0;
-  }
-
-  .gbottle-picker__gift-text {
-    font-size: 16px;
-    font-weight: 800;
-    color: #ffffff;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
 </style>
 
 <div class="gbottle-picker" id="gbottle-picker-{{ section.id }}">
-  <div class="gbottle-picker__heading">
-    <span class="gbottle-picker__heading-line"></span>
-    <span class="gbottle-picker__heading-text">নিচের ২টি অপশন থেকে ১টি সিলেক্ট করুন।</span>
-    <span class="gbottle-picker__heading-line"></span>
-  </div>
-
-  {%- for variant in product.variants -%}
-    {%- assign selected = false -%}
-    {%- if variant == product.selected_or_first_available_variant -%}
-      {%- assign selected = true -%}
-    {%- endif -%}
-    {%- assign is_combo = false -%}
-    {%- if forloop.index == 2 -%}{%- assign is_combo = true -%}{%- endif -%}
-
+  {%- for variant in product.variants limit: 1 -%}
     <label
-      class="gbottle-picker__card{% if selected %} is-selected{% endif %}"
+      class="gbottle-picker__card is-selected"
       for="gbottle-variant-{{ variant.id }}"
       data-gbottle-card
     >
@@ -207,7 +143,7 @@ Variables:
         id="gbottle-variant-{{ variant.id }}"
         form="{{ form_id }}"
         value="{{ variant.id }}"
-        {% if selected %}checked{% endif %}
+        checked
         {% unless variant.available %}disabled{% endunless %}
         data-gbottle-radio
       >
@@ -216,12 +152,8 @@ Variables:
         <div class="gbottle-picker__radio"></div>
 
         <div class="gbottle-picker__text">
-          {%- if is_combo -%}
-            <p class="gbottle-picker__title">২টি কাঁচের পানির বোতল</p>
-          {%- else -%}
-            <p class="gbottle-picker__title">{{ variant.title }}</p>
-            <p class="gbottle-picker__subtitle">Standard price</p>
-          {%- endif -%}
+          <p class="gbottle-picker__title">{{ variant.title }}</p>
+          <p class="gbottle-picker__subtitle">Standard price</p>
         </div>
 
         <div class="gbottle-picker__price-group">
@@ -232,32 +164,6 @@ Variables:
         </div>
       </div>
 
-      {%- if is_combo -%}
-        <div class="gbottle-picker__gift">
-          <img
-            class="gbottle-picker__gift-img"
-            src="{{ coil_holder_img }}"
-            alt="Free Coil Holder"
-            loading="lazy"
-          >
-          <span class="gbottle-picker__gift-text">+ Free Coil Holder</span>
-        </div>
-      {%- endif -%}
     </label>
   {%- endfor -%}
 </div>
-
-<script>
-  (function() {
-    var picker = document.getElementById('gbottle-picker-{{ section.id }}');
-    if (!picker) return;
-
-    picker.addEventListener('change', function(e) {
-      if (!e.target.matches('[data-gbottle-radio]')) return;
-      picker.querySelectorAll('[data-gbottle-card]').forEach(function(card) {
-        card.classList.remove('is-selected');
-      });
-      e.target.closest('[data-gbottle-card]').classList.add('is-selected');
-    });
-  })();
-</script>
