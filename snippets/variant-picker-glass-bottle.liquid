@@ -4,7 +4,9 @@ VARIANT PICKER — 1000ml Glass Water Bottle with Time Scale
 ----------------------------------------------------------------------------------------------------------------------
 Card-style variant picker for the 1000ml-glass-water-bottle-with-time-scale product.
 
-Shows only the first variant (single bottle). The "2 bottles + Free Coil Holder" variant is hidden here on purpose.
+2 variants:
+  1. ১টি কাঁচের পানির বোতল            — ৳800  (compare ৳1200), "Standard price"
+  2. ২টি কাঁচের পানির বোতল + Free...  — ৳1600 (no gift banner)
 
 Variables:
 * product  — the product object (required)
@@ -17,6 +19,28 @@ Variables:
     flex-direction: column;
     gap: 12px;
     width: 100%;
+  }
+
+  /* Heading with lines */
+  .gbottle-picker__heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 4px;
+  }
+
+  .gbottle-picker__heading-line {
+    flex: 1;
+    height: 1px;
+    background: #c4b5fd;
+  }
+
+  .gbottle-picker__heading-text {
+    font-size: 15px;
+    font-weight: 700;
+    color: #111;
+    text-align: center;
+    white-space: nowrap;
   }
 
   /* Hidden native radio */
@@ -130,9 +154,22 @@ Variables:
 </style>
 
 <div class="gbottle-picker" id="gbottle-picker-{{ section.id }}">
-  {%- for variant in product.variants limit: 1 -%}
+  <div class="gbottle-picker__heading">
+    <span class="gbottle-picker__heading-line"></span>
+    <span class="gbottle-picker__heading-text">নিচের ২টি অপশন থেকে ১টি সিলেক্ট করুন।</span>
+    <span class="gbottle-picker__heading-line"></span>
+  </div>
+
+  {%- for variant in product.variants -%}
+    {%- assign selected = false -%}
+    {%- if variant == product.selected_or_first_available_variant -%}
+      {%- assign selected = true -%}
+    {%- endif -%}
+    {%- assign is_combo = false -%}
+    {%- if forloop.index == 2 -%}{%- assign is_combo = true -%}{%- endif -%}
+
     <label
-      class="gbottle-picker__card is-selected"
+      class="gbottle-picker__card{% if selected %} is-selected{% endif %}"
       for="gbottle-variant-{{ variant.id }}"
       data-gbottle-card
     >
@@ -143,7 +180,7 @@ Variables:
         id="gbottle-variant-{{ variant.id }}"
         form="{{ form_id }}"
         value="{{ variant.id }}"
-        checked
+        {% if selected %}checked{% endif %}
         {% unless variant.available %}disabled{% endunless %}
         data-gbottle-radio
       >
@@ -152,8 +189,12 @@ Variables:
         <div class="gbottle-picker__radio"></div>
 
         <div class="gbottle-picker__text">
-          <p class="gbottle-picker__title">{{ variant.title }}</p>
-          <p class="gbottle-picker__subtitle">Standard price</p>
+          {%- if is_combo -%}
+            <p class="gbottle-picker__title">২টি কাঁচের পানির বোতল</p>
+          {%- else -%}
+            <p class="gbottle-picker__title">{{ variant.title }}</p>
+            <p class="gbottle-picker__subtitle">Standard price</p>
+          {%- endif -%}
         </div>
 
         <div class="gbottle-picker__price-group">
@@ -167,3 +208,18 @@ Variables:
     </label>
   {%- endfor -%}
 </div>
+
+<script>
+  (function() {
+    var picker = document.getElementById('gbottle-picker-{{ section.id }}');
+    if (!picker) return;
+
+    picker.addEventListener('change', function(e) {
+      if (!e.target.matches('[data-gbottle-radio]')) return;
+      picker.querySelectorAll('[data-gbottle-card]').forEach(function(card) {
+        card.classList.remove('is-selected');
+      });
+      e.target.closest('[data-gbottle-card]').classList.add('is-selected');
+    });
+  })();
+</script>
