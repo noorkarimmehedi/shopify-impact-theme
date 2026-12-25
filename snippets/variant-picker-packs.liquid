@@ -10,6 +10,7 @@ Variables:
 * product          — the product object (required)
 * form_id          — the product form id (required)
 * pack_quantities  — comma-separated pieces per pack, in variant order, e.g. "1,2,4" (required)
+* show_compare     — true to show each pack's crossed-out compare-at price (optional)
 {%- endcomment -%}
 
 <style>
@@ -129,6 +130,15 @@ Variables:
   }
 
 
+  .packs-picker__compare {
+    display: block;
+    font-size: 13px;
+    font-weight: 400;
+    color: #757575;
+    text-align: right;
+    margin-top: 2px;
+  }
+
   .packs-picker__input:focus-visible ~ .packs-picker__radio {
     outline: 2px solid #111;
     outline-offset: 2px;
@@ -136,7 +146,7 @@ Variables:
 </style>
 
 <div class="packs-picker" id="packs-picker-{{ section.id }}">
-  <p class="packs-picker__heading">—————নিচের ৩টি অপশন থেকে ১টি সিলেক্ট করুন।—————</p>
+  <p class="packs-picker__heading">—————নিচের {% if product.variants.size == 2 %}২টি{% else %}৩টি{% endif %} অপশন থেকে ১টি সিলেক্ট করুন।—————</p>
 
   {%- assign quantities = pack_quantities | split: "," -%}
 
@@ -173,12 +183,23 @@ Variables:
         {%- endif -%}
       </div>
 
-      <span class="packs-picker__price">Tk {{ variant.price | money_without_currency }}</span>
+      <span class="packs-picker__price">Tk {{ variant.price | money_without_currency }}
+        {%- if show_compare and variant.compare_at_price > variant.price -%}
+          <s class="packs-picker__compare">Tk {{ variant.compare_at_price | money_without_currency }}</s>
+        {%- endif -%}
+      </span>
     </label>
   {%- endfor -%}
 </div>
 
 <script>
+  // The packs are real variants, so a Releasit quantity offer for the same product would show wrong labels and prices.
+  if (Array.isArray(window._RSI_COD_FORM_QUANTIY_OFFERS)) {
+    window._RSI_COD_FORM_QUANTIY_OFFERS = window._RSI_COD_FORM_QUANTIY_OFFERS.filter(function(offer) {
+      return !(offer.pIds || []).map(String).includes('{{ product.id }}');
+    });
+  }
+
   (function() {
     var picker = document.getElementById('packs-picker-{{ section.id }}');
     if (!picker) return;

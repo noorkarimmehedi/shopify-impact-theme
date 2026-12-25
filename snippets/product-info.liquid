@@ -111,6 +111,8 @@
             {%- render 'variant-picker-glass-bottle', product: product, form_id: product_form_id -%}
           {%- elsif product.handle == 'ribbed-glass-tumbler-with-lid-straw-20-oz' -%}
             {%- render 'variant-picker-packs', product: product, form_id: product_form_id, pack_quantities: '1,2,4' -%}
+          {%- elsif product.handle == 'glass-oil-dispenser-jar' and product.variants.size > 1 -%}
+            {%- render 'variant-picker-packs', product: product, form_id: product_form_id, pack_quantities: '1,2', show_compare: true -%}
           {%- else -%}
             {%- render 'variant-picker', product: product, form_id: product_form_id, update_url: update_url, hide_sold_out_variants: block.settings.hide_sold_out_variants, block: block -%}
           {%- endif -%}
