@@ -54,6 +54,14 @@ NOTE TO DEVELOPERS: welcome to Impact theme! We hope that you will enjoy editing
 
     {{ content_for_header }}
 
+    {%- comment -%}Releasit COD form: send plain variant IDs to Meta so they match Shopify's own pixel and the catalog{%- endcomment -%}
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        var cod = window._RSI_COD_FORM_SETTINGS;
+        if (cod && cod.tracking) cod.tracking.contentIdFormat = 'variant_id';
+      });
+    </script>
+
     {{- 'theme.css' | asset_url | stylesheet_tag: preload: true -}}
 
     {%- comment -%}Prevent horizontal scrolling site-wide{%- endcomment -%}
